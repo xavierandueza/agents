@@ -5,23 +5,23 @@ description: Autonomously take an approved request or ticket through spec creati
 
 # Auto-implement
 
-Own the request through to a draft PR. Explicit invocation or the user's approval of auto-implementation authorizes routine planning, implementation, checks, commits, pushing the task branch, and opening the draft PR. A question or a request to plan alone is not approval.
+Own the request through to a draft PR. Involves planning, implementation, and verification.
 
-Use the current worktree unless assigned another. For a separate ticket worktree, use `fleet-implement`; ordinary assistance uses internal Pi subagents.
+Generally any individual tickets/tasks should have their own herdr worktree - so make sure that you're in your own herdr worktree. To manage a larger body of work, use `fleet-implement`.
 
 ## 1. Establish scope
 
-Read the request and any ticket, including its description, comments, linked spec, and dependencies. Inspect the repository instructions, current branch, base branch, and existing changes. Preserve unrelated work and use a task branch rather than committing to the base branch.
+Read the request and any ticket, including its description, comments, linked spec, and dependencies. Inspect the repository instructions, current branch, base branch, and existing changes. Most repositories have a `CONTEXT.md`/`GLOSSARY.md`, and potentially a `feature-map` folder that you may refer to.
 
-Resolve technical questions through investigation. Ask the user only when a material product decision, scope change, destructive operation, production action, security-sensitive change, or missing authorization cannot be resolved from the supplied context. Check that predecessor work is available before building on it.
+Resolve technical questions through investigation and your best judgement. Ask the user only when a product decision, scope change, destructive operation, security-sensitive change, or missing authorization cannot be resolved.
 
-If the internal `subagent` tool is unavailable, report the missing package and stop; do not substitute Herdr agents for the review loop.
+If the internal `subagent` tool is unavailable, report the missing package and stop.
 
 **Complete when:** the scope, execution location, dependencies, and approval boundaries are understood.
 
 ## 2. Make the spec
 
-Load [`to-spec-with-tech-detail`](../to-spec-with-tech-detail/SKILL.md) with the existing auto-implementation approval. Synthesize the supplied context and codebase findings instead of running an interview.
+Load [`to-spec-with-tech-detail`](../to-spec-with-tech-detail/SKILL.md). Synthesize the supplied context and codebase findings instead of running an interview.
 
 Use the ticket ID, or a short task name when there is no ticket. Keep the working spec at `.agents/<ticket-id-or-name>/spec.md`, including the intended approach, acceptance criteria, test strategy, and out-of-scope work. Reuse an existing spec where it is already sufficient. Keep material assumptions explicit.
 
@@ -36,12 +36,11 @@ Start an internal `subagent` with:
 - `subagent_type: "Plan"`;
 - an explicit model selected using `AGENTS.md`;
 - `inherit_context: false`;
-- a short `description`;
 - a prompt containing the original request, ticket context, constraints, repository location, and absolute paths to the spec and [`roast-spec`](../roast-spec/SKILL.md).
 
 Tell the critic to read that skill and spec, investigate the codebase, and return its critique without modifying the implementation. Keep its returned agent ID.
 
-Evaluate the critique, investigate disputed claims, and revise the spec. Call `subagent` again with the same type and explicit model, `resume` set to that agent ID, and the revisions, decisions, and rationale in its prompt. Continue until both you and the critic agree that the approach is valid and the spec is good enough to implement. Small disagreements are fine so long as they are not major ones.
+Evaluate the critique, investigate disputed claims, and revise the spec if necessary. Call `subagent` again with the same type and explicit model, `resume` set to that agent ID, and the revisions, decisions, and rationale in its prompt. Continue having a back and forth until both you and the critic agree that the approach is valid and the spec is good to implement. Small disagreements are fine so long as they are not major ones.
 
 If a major disagreement stops making progress, bring the decision and both positions to the user. If the reviewer session is unavailable, start a replacement with the current spec and prior critique/decisions, and disclose the loss of continuity.
 
@@ -49,9 +48,9 @@ If a major disagreement stops making progress, bring the decision and both posit
 
 ## 4. Implement
 
-Implement the agreed spec, using internal subagents wherever useful. Coordinate shared changes and integration directly through their conversations; no Markdown assignment/result protocol is required.
+Implement the agreed spec, using internal subagents wherever useful. If the implementer model isn't your own you'll have to spin up a new herdr session to handle the implementation and wait for its completion. It should coordinate shared changes and integration directly through their conversations; no Markdown assignment/result protocol is required.
 
-Use the project's testing conventions and `tdd` where suitable. Run focused checks while implementing and relevant broader tests, typechecking, and linting before publishing. Diagnose failures; report checks blocked by the environment rather than treating them as passes.
+Use the project's testing conventions and `tdd` where suitable. Run focused checks while implementing and relevant broader tests, typechecking, and linting before publishing.
 
 Keep the spec faithful to the agreed scope. Material design changes go back to the critic; product or scope changes require user approval. Commit only task changes and push the task branch.
 
